@@ -34,9 +34,18 @@ jobs:
           distribution: temurin
           java-version: '11'
 
+      - name: Remove pinned Windows Java home
+        run: |
+          sed -i '/org.gradle.java.home/d' gradle.properties
+          if grep -q "org.gradle.java.home" gradle.properties; then echo "ERROR: pinned org.gradle.java.home still present"; exit 1; fi
+          echo "org.gradle.java.home line removed"
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
+          export JAVA_HOME="$JAVA_HOME_11_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
           ./gradlew :app:assembleDebug --stacktrace
 
       - name: Upload APK
