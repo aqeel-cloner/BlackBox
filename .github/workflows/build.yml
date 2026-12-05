@@ -26,7 +26,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-29" "platforms;android-30" "build-tools;28.0.2" "build-tools;29.0.2" "build-tools;30.0.3" "cmake;3.10.2.4988404" "ndk;25.2.9519653"
+          sdkmanager "platform-tools" "platforms;android-29" "platforms;android-30" "build-tools;28.0.2" "build-tools;29.0.2" "build-tools;30.0.3" "cmake;3.10.2.4988404" "ndk;21.4.7075529"
 
       - name: Set up JDK 11 for Gradle 6.7.1
         uses: actions/setup-java@v4
@@ -44,10 +44,14 @@ jobs:
         run: |
           chmod +x gradlew
           export JAVA_HOME="$JAVA_HOME_11_X64"
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/25.2.9519653"
           export PATH="$JAVA_HOME/bin:$PATH"
+          echo "NDKs installed before cleanup:"
+          ls "$ANDROID_HOME/ndk"
+          for d in "$ANDROID_HOME"/ndk/*; do case "$d" in *21.4.7075529) echo "keeping $d" ;; *) echo "removing $d"; rm -rf "$d" ;; esac; done
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/21.4.7075529"
           echo "JAVA_HOME=$JAVA_HOME"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          ls "$ANDROID_HOME/ndk"
           ls "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++"
           java -version
           ./gradlew :app:assembleDebug --stacktrace
